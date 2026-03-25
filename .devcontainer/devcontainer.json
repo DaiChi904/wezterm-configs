@@ -1,0 +1,29 @@
+{
+  "name": "wezterm-configs",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "runArgs": [
+    "--name",
+    "wezterm-configs"
+  ],
+  "remoteUser": "vscode",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "sumneko.lua",
+        "JohnnyMorganz.stylua",
+        "tamasfe.even-better-toml"
+      ],
+      "settings": {
+        "[lua]": {
+          "editor.defaultFormatter": "JohnnyMorganz.stylua"
+        },
+        "Lua.format.enable": false,
+        "Lua.runtime.version": "Lua 5.4",
+        "Lua.workspace.checkThirdParty": false,
+        "Lua.telemetry.enable": false
+      }
+    }
+  }
+}
