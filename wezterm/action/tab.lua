@@ -137,6 +137,8 @@ local function confirm_delete_tab(window, pane)
   window:perform_action(
     act.InputSelector({
       title = "Delete Tab",
+      fuzzy = true,
+      fuzzy_description = "Select DELETE if you are sure",
       choices = {
         {
           id = "__cancel__",

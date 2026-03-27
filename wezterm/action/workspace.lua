@@ -179,6 +179,8 @@ local function confirm_delete_workspace(window, pane)
   window:perform_action(
     act.InputSelector({
       title = "Delete Workspace",
+      fuzzy = true,
+      fuzzy_description = "Select DELETE if you are sure",
       choices = {
         {
           id = "__cancel__",
