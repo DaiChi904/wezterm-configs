@@ -8,6 +8,17 @@ local function append_key(config, key)
   table.insert(config.keys, key)
 end
 
+local function resolve_action_pane(window, pane)
+  local ok, active_pane = pcall(function()
+    return window:active_pane()
+  end)
+  if ok and active_pane then
+    return active_pane
+  end
+
+  return pane
+end
+
 local function safe_cwd(pane)
   local ok, cwd = pcall(cwd_utils.get_cwd, pane)
   if ok and cwd ~= "" then
@@ -70,7 +81,7 @@ local function choose_workspace(window, pane)
           return
         end
 
-        inner_window:perform_action(act.SwitchToWorkspace({ name = id }), inner_pane)
+        inner_window:perform_action(act.SwitchToWorkspace({ name = id }), resolve_action_pane(inner_window, inner_pane))
       end),
     }),
     pane
@@ -86,14 +97,15 @@ local function prompt_new_workspace(window, pane)
           return
         end
 
+        local target_pane = resolve_action_pane(inner_window, inner_pane)
         inner_window:perform_action(
           act.SwitchToWorkspace({
             name = line,
             spawn = {
-              cwd = safe_cwd(inner_pane),
+              cwd = safe_cwd(target_pane),
             },
           }),
-          inner_pane
+          target_pane
         )
       end),
     }),

@@ -1,11 +1,18 @@
 local M = {}
 
 function M.get_cwd(pane)
-  local cwd_uri = pane:get_current_working_dir()
+  if not pane then
+    return nil
+  end
 
-  assert(cwd_uri.scheme == "file")
-  local fp = cwd_uri.file_path or "N/A"
-  return fp
+  local ok, cwd_uri = pcall(function()
+    return pane:get_current_working_dir()
+  end)
+  if not ok or not cwd_uri or cwd_uri.scheme ~= "file" then
+    return nil
+  end
+
+  return cwd_uri.file_path
 end
 
 return M

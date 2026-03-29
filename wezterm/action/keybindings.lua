@@ -1,4 +1,5 @@
 local default_act = require("action.default")
+local resurrect_act = require("action.resurrect")
 local tab_act = require("action.tab")
 local workspace_act = require("action.workspace")
 
@@ -11,6 +12,7 @@ function M.setup(config)
   default_act.setup(config)
   tab_act.setup(config)
   workspace_act.setup(config)
+  resurrect_act.setup(config)
 end
 
 return M
