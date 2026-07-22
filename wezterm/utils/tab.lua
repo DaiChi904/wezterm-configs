@@ -1,26 +1,40 @@
 local M = {}
 
-function M.get_active_tab_info(window)
-  local tabs = window:mux_window():tabs_with_info()
-
-  local active_tab = (function()
-    for _, tab in ipairs(tabs) do
-      if tab.is_active then
-        return tab
-      end
+local function find_active(tabs)
+  for _, item in ipairs(tabs) do
+    if item.is_active then
+      return item
     end
-  end)()
-
-  -- Index defined in wezterm is zero-based. Meet　wezterm index style to lua's one.
-  local idx = active_tab.index + 1
-  local name = active_tab.tab:get_title()
-
-  return idx, name
+  end
 end
 
-function M.get_tab_amount(window)
+function M.get_active(window)
+  local item = find_active(window:mux_window():tabs_with_info())
+  return item and item.tab or nil
+end
+
+function M.get_display_title(tab)
+  local title = tab:get_title()
+  if title ~= "" then
+    return title
+  end
+
+  local pane = tab:active_pane()
+  return pane and pane:get_title() or ""
+end
+
+function M.get_active_tab_info(window)
   local tabs = window:mux_window():tabs_with_info()
-  return #tabs
+  local item = find_active(tabs)
+  if not item then
+    return nil, nil, #tabs
+  end
+
+  -- WezTerm uses zero-based tab indexes; the status line displays one-based indexes.
+  local index = item.index + 1
+  local title = M.get_display_title(item.tab)
+
+  return index, title, #tabs
 end
 
 return M

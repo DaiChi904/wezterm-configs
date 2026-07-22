@@ -42,7 +42,7 @@ local function acquire_head_commit_hash(cwd)
 end
 
 function M.git_info(cwd)
-  if cwd == "" then
+  if not cwd or cwd == "" then
     return nil
   end
 

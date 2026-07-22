@@ -8,13 +8,6 @@ local function append_key(config, key)
   table.insert(config.keys, key)
 end
 
-local function safe_cwd(pane)
-  local ok, cwd = pcall(cwd_utils.get_cwd, pane)
-  if ok and cwd ~= "" then
-    return cwd
-  end
-end
-
 local function workspace_names()
   local names = wezterm.mux.get_workspace_names()
   table.sort(names)
@@ -90,7 +83,7 @@ local function prompt_new_workspace(window, pane)
           act.SwitchToWorkspace({
             name = line,
             spawn = {
-              cwd = safe_cwd(inner_pane),
+              cwd = cwd_utils.get_cwd(inner_pane),
             },
           }),
           inner_pane

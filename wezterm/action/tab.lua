@@ -1,4 +1,5 @@
 local cwd_utils = require("utils.cwd")
+local tab_utils = require("utils.tab")
 local wezterm = require("wezterm")
 local act = wezterm.action
 
@@ -6,29 +7,6 @@ local M = {}
 
 local function append_key(config, key)
   table.insert(config.keys, key)
-end
-
-local function safe_cwd(pane)
-  local ok, cwd = pcall(cwd_utils.get_cwd, pane)
-  if ok and cwd ~= "" then
-    return cwd
-  end
-end
-
-local function active_tab(window)
-  for _, item in ipairs(window:mux_window():tabs_with_info()) do
-    if item.is_active then
-      return item.tab
-    end
-  end
-end
-
-local function tab_title(tab)
-  local title = tab:get_title()
-  if title == "" then
-    title = tab:active_pane():get_title()
-  end
-  return title
 end
 
 local function tab_choice_label(index, total, title, is_active)
@@ -62,7 +40,7 @@ local function choose_tab(window, pane)
   for _, item in ipairs(tabs) do
     table.insert(choices, {
       id = tostring(item.tab:tab_id()),
-      label = tab_choice_label(item.index + 1, total, tab_title(item.tab), item.is_active),
+      label = tab_choice_label(item.index + 1, total, tab_utils.get_display_title(item.tab), item.is_active),
     })
   end
 
@@ -97,7 +75,7 @@ local function prompt_new_tab(window, pane)
         end
 
         local tab = inner_window:mux_window():spawn_tab({
-          cwd = safe_cwd(inner_pane),
+          cwd = cwd_utils.get_cwd(inner_pane),
         })
         tab:set_title(line)
         tab:activate()
@@ -108,14 +86,14 @@ local function prompt_new_tab(window, pane)
 end
 
 local function prompt_rename_tab(window, pane)
-  local tab = active_tab(window)
+  local tab = tab_utils.get_active(window)
   if not tab then
     return
   end
 
   window:perform_action(
     act.PromptInputLine({
-      description = "Rename tab: " .. tab_title(tab),
+      description = "Rename tab: " .. tab_utils.get_display_title(tab),
       action = wezterm.action_callback(function(_, _, line)
         if line == nil then
           return
@@ -129,7 +107,7 @@ local function prompt_rename_tab(window, pane)
 end
 
 local function confirm_delete_tab(window, pane)
-  local tab = active_tab(window)
+  local tab = tab_utils.get_active(window)
   if not tab then
     return
   end
@@ -146,7 +124,7 @@ local function confirm_delete_tab(window, pane)
         },
         {
           id = "__delete__",
-          label = confirm_choice_label("DELETE", tab_title(tab), "#b44d4d"),
+          label = confirm_choice_label("DELETE", tab_utils.get_display_title(tab), "#b44d4d"),
         },
       },
       action = wezterm.action_callback(function(inner_window, inner_pane, id)
