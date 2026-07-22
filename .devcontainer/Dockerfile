@@ -1,4 +1,4 @@
-FROM johnnymorganz/stylua:latest AS stylua
+FROM johnnymorganz/stylua:2.5.2 AS stylua
 FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
 
 COPY --from=stylua /stylua /usr/local/bin/stylua
